@@ -414,7 +414,7 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-        
+
       # Add your deployment simulation steps here:
       # 1. Download build artifacts from build job
       # 2. Validate deployment prerequisites and artifact integrity
@@ -440,7 +440,13 @@ jobs:
       # - Simulate realistic health checks (container, app, database, performance)
       # - Use sleep commands to simulate startup and validation time
       # - Include proper error handling and rollback procedures
-
+      
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: pipeline-artifacts
+          path: ./artifacts
+          
       - name: Validate deployment prerequisites
         run: |
           echo "🔍 Validating deployment prerequisites..."
