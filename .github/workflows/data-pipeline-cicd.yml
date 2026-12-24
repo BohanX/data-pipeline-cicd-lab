@@ -249,6 +249,101 @@ jobs:
       # - Create files in build-artifacts/ directory to simulate images
       # - Include build timestamp and version information
       # - Use proper error handling and validation
+
+      - name: Simulate Docker build process
+        run: |
+          echo "🔨 Starting Docker build simulation..."
+          echo "📦 Building for multiple platforms: linux/amd64, linux/arm64"
+          
+          # Simulate build process with realistic timing
+          echo "  ├── Step 1/8 : FROM python:3.9-slim"
+          sleep 1
+          echo "  ├── Step 2/8 : WORKDIR /app"
+          echo "  ├── Step 3/8 : RUN apt-get update && apt-get install -y gcc"
+          sleep 1
+          echo "  ├── Step 4/8 : COPY requirements.txt ."
+          echo "  ├── Step 5/8 : RUN pip install --no-cache-dir -r requirements.txt"
+          sleep 2
+          echo "  ├── Step 6/8 : COPY . ."
+          echo "  ├── Step 7/8 : RUN useradd -m -u 1000 pipeline"
+          echo "  ├── Step 8/8 : CMD [\"python\", \"app.py\"]"
+          
+          echo "✅ Docker build simulation completed successfully"
+          echo "📊 Build metrics: 245.7MB total size, 8 layers, 3.2s build time"
+          
+      - name: Create version tags
+        run: |
+          echo "🏷️ Creating version tags for artifact management..."
+          
+          # Generate realistic version tags
+          GIT_SHORT_SHA=$(echo ${{ github.sha }} | cut -c1-8)
+          BUILD_DATE=$(date -u +%Y%m%d)
+          
+          echo "Generated tags:"
+          echo "  ├── latest"
+          echo "  ├── ${{ github.sha }}"
+          echo "  ├── ${GIT_SHORT_SHA}"
+          echo "  ├── v${{ env.PIPELINE_VERSION }}"
+          echo "  └── v${{ env.PIPELINE_VERSION }}-${BUILD_DATE}"
+          
+          # Store tags for artifact creation
+          echo "latest" > image-tags.txt
+          echo "${{ github.sha }}" >> image-tags.txt
+          echo "${GIT_SHORT_SHA}" >> image-tags.txt
+          echo "v${{ env.PIPELINE_VERSION }}" >> image-tags.txt
+          echo "v${{ env.PIPELINE_VERSION }}-${BUILD_DATE}" >> image-tags.txt
+                
+      - name: Generate build artifacts
+        run: |
+          echo "📦 Creating build artifacts for deployment..."
+          
+          # Create build artifacts directory
+          mkdir -p build-artifacts
+          
+          # Create simulated Docker image artifacts
+          echo "dataflow-pipeline:latest" > build-artifacts/image-latest.txt
+          echo "dataflow-pipeline:${{ github.sha }}" > build-artifacts/image-sha.txt
+          echo "${{ github.sha }}" > build-artifacts/commit-sha.txt
+          echo "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > build-artifacts/build-timestamp.txt
+          echo "v${{ env.PIPELINE_VERSION }}" > build-artifacts/version.txt
+
+          # Create build metadata
+          cat << EOF > build-artifacts/build-info.json
+          {
+            "commit_sha": "${{ github.sha }}",
+            "build_timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "pipeline_version": "v${{ env.PIPELINE_VERSION }}",
+            "python_version": "${{ env.PYTHON_VERSION }}",
+            "build_platform": "linux/amd64,linux/arm64",
+            "image_size": "245.7MB",
+            "layer_count": 8,
+            "build_duration": "3.2s"
+          }
+          EOF
+          # Create deployment manifest
+          cat << EOF > build-artifacts/deployment-manifest.yml
+          apiVersion: v1
+          kind: Deployment
+          metadata:
+            name: dataflow-pipeline
+            labels:
+              app: dataflow-pipeline
+              version: v${{ env.PIPELINE_VERSION }}
+              commit: ${{ github.sha }}
+          spec:
+            image: dataflow-pipeline:${{ github.sha }}
+            environment: production
+            resources:
+              requests:
+                memory: "128Mi"
+                cpu: "100m"
+              limits:
+                memory: "512Mi"
+                cpu: "500m"
+          EOF
+          
+          echo "✅ Build artifacts created successfully"
+           
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
