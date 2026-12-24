@@ -18,6 +18,22 @@ env:
 #
 # YOUR CODE HERE:
 on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'README*'
+      - 'docs/**'
+      - 'LICENSE'
+      - '.gitignore'
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'README*'
+      - 'docs/**'
+      - 'LICENSE'
+      - '.gitignore'
   # Add your trigger configuration here
   # Use this structure:
   # push:
