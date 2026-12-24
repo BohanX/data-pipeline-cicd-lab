@@ -142,6 +142,7 @@ jobs:
     name: Build and Package Artifacts
     runs-on: ubuntu-latest
     # Add job dependency here - should only run after successful testing
+    needs: test  # Job dependency - only run after successful testing
     
     steps:
       - name: Checkout code
@@ -248,7 +249,52 @@ jobs:
       # - Create files in build-artifacts/ directory to simulate images
       # - Include build timestamp and version information
       # - Use proper error handling and validation
-
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: pipeline-artifacts
+          path: build-artifacts/
+          retention-days: 30
+      - name: Simulate registry operations
+        run: |
+          echo "📤 Simulating container registry operations..."
+          
+          # Simulate registry push with realistic output
+          echo "  ├── Authenticating with registry... ✅"
+          echo "  ├── Pushing layer 1/8... ✅ (45.2MB)"
+          sleep 1
+          echo "  ├── Pushing layer 2/8... ✅ (89.1MB)"
+          echo "  ├── Pushing layer 3/8... ✅ (12.3MB)"
+          echo "  ├── Pushing layer 4/8... ✅ (156KB)"
+          echo "  ├── Pushing layer 5/8... ✅ (2.1MB)"
+          echo "  ├── Pushing layer 6/8... ✅ (98.9MB)"
+          echo "  ├── Pushing layer 7/8... ✅ (1.2KB)"
+          echo "  └── Pushing layer 8/8... ✅ (892B)"
+          echo ""
+          echo "📊 Registry Push Summary:"
+          echo "  ├── Total layers pushed: 8"
+          echo "  ├── Total size: 245.7MB"
+          echo "  ├── Compression ratio: 65%"
+          echo "  ├── Push duration: 12.3s"
+          echo "  └── Registry: ghcr.io (simulated)"
+          
+          echo "✅ All images pushed successfully to registry"
+          
+      - name: Build summary
+        run: |
+          echo ""
+          echo "🎯 BUILD SUMMARY"
+          echo "================================"
+          echo "✅ Build Status: SUCCESSFUL"
+          echo "📦 Commit SHA: ${{ github.sha }}"
+          echo "🔖 Pipeline Version: v${{ env.PIPELINE_VERSION }}"
+          echo "⏰ Build Timestamp: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          echo "🐳 Docker Build: COMPLETED"
+          echo "📤 Registry Push: SIMULATED"
+          echo "📋 Artifacts Created: ✅"
+          echo "🚀 Ready for Deployment: ✅"
+          echo "================================"
+          
   ### PRACTICE CHALLENGE 3 ###
   # TASK: Create deployment simulation job that demonstrates production
   # deployment patterns with comprehensive validation and rollback capabilities
